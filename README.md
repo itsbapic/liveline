@@ -54,6 +54,7 @@ The component fills its parent container. Set a height on the parent. Pass `data
 | `badgeTail` | `boolean` | `true` | Pointed tail on badge pill |
 | `fill` | `boolean` | `true` | Gradient under the curve |
 | `pulse` | `boolean` | `true` | Pulsing ring on live dot |
+| `maxFps` | `number` | — | Cap the draw rate (e.g. `30`). Default draws every display frame |
 | `lineWidth` | `number` | `2` | Stroke width of the main line in pixels |
 
 **Features**

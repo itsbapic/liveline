@@ -47,6 +47,7 @@ interface EngineConfig {
   loading?: boolean
   paused?: boolean
   emptyText?: string
+  maxFps?: number
 
   // Candlestick mode
   mode: 'line' | 'candle'
@@ -861,8 +862,13 @@ export function useLivelineEngine(
     const now_ms = performance.now()
     const gapMs = sleepStartRef.current ? now_ms - sleepStartRef.current : 0
     sleepStartRef.current = 0
-    const dt = lastFrameRef.current ? Math.min(now_ms - lastFrameRef.current, MAX_DELTA_MS) : 16.67
+    // A frame cap needs a longer clamp, or the lerps would run slow
+    const maxDelta = cfg.maxFps && cfg.maxFps > 0 ? Math.max(MAX_DELTA_MS, 1500 / cfg.maxFps) : MAX_DELTA_MS
+    const dt = lastFrameRef.current ? Math.min(now_ms - lastFrameRef.current, maxDelta) : 16.67
     lastFrameRef.current = now_ms
+    // Time to wait before the next frame so a maxFps cap holds (0 when there is no cap)
+    const paceMs = cfg.maxFps && cfg.maxFps > 0 ? 1000 / cfg.maxFps : 0
+    const pace = () => (paceMs ? Math.max(0, paceMs - (performance.now() - now_ms)) : 0)
 
     // Resize canvas if needed
     const targetW = Math.round(w * dpr)
@@ -1070,7 +1076,7 @@ export function useLivelineEngine(
       ctx.restore()
 
       if (badgeRef.current) badgeRef.current.container.style.display = 'none'
-      schedule()
+      schedule(pace())
       return
     }
 
@@ -1690,7 +1696,7 @@ export function useLivelineEngine(
       ctx.fillRect(0, 0, pad.left + FADE_EDGE_WIDTH, h)
       ctx.restore()
       if (badgeRef.current) badgeRef.current.container.style.display = 'none'
-      schedule()
+      schedule(pace())
       return
     }
 
@@ -1871,7 +1877,7 @@ export function useLivelineEngine(
     if (visible.length < 2) {
       prepare()
       if (badgeRef.current) badgeRef.current.container.style.display = 'none'
-      schedule()
+      schedule(pace())
       return
     }
 
@@ -2058,7 +2064,7 @@ export function useLivelineEngine(
       sleepStartRef.current = now_ms
       lastFrameRef.current = 0
     }
-    if (!stopLoop) schedule(idleMs)
+    if (!stopLoop) schedule(Math.max(idleMs, pace()))
   }, [canvasRef, schedule])
   drawRef.current = draw
 

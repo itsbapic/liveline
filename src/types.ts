@@ -107,6 +107,7 @@ export interface LivelineProps {
   onHover?: (point: HoverPoint | null) => void
   cursor?: string          // CSS cursor on hover (default: 'crosshair')
   pulse?: boolean          // Pulsing ring on live dot (default: true)
+  maxFps?: number          // Cap the draw rate, e.g. 30 (default: uncapped — every display frame)
   lineWidth?: number       // Stroke width of the main line in px (default: 2)
 
   // Candlestick mode
