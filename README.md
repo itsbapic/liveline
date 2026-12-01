@@ -1,5 +1,14 @@
 # Liveline
 
+> **This is a fork of [liveline](https://github.com/benjitaylor/liveline) with a performance fix.** It lowers the CPU and GPU cost of a chart that is idle or off screen: it skips text calls for empty axis labels and caches text widths, pauses drawing while the chart is off screen, idles when nothing is moving, and skips frames that repeat the last one. It also adds an optional `maxFps` prop to cap the draw rate. This branch tracks upstream 0.0.7 and ships the built `dist` with no install-time build step, so installing it is a file copy. It will be retired if upstream merges the change.
+>
+> Install, pinned to a commit:
+>
+> ```bash
+> npm install github:itsbapic/liveline#<commit sha>
+> ```
+>
+> Branch: `release/0.0.7-perf`. Source changes live on `perf/idle-draw-cost`.
 Real-time animated charts for React. Line, multi-series, and candlestick modes, canvas-rendered, 60fps, zero CSS imports.
 
 ## Install
